@@ -1,6 +1,6 @@
 {
   "geode": "6.2.0",
-  "gd": { "android": "2.2081" },
+  "gd": "2.2091",
   "id": "tamik.ai_creator",
   "name": "AI Creator",
   "version": "0.2.0",
