@@ -11,6 +11,8 @@ protected:
     CCTextInputNode* m_promptInput = nullptr;
     CCLabelBMFont* m_modeLabel = nullptr;
     std::string m_mode = "Cube";
+    LevelEditorLayer* m_editorLayer = nullptr;
+    AICreatorPopup(LevelEditorLayer* layer) : m_editorLayer(layer) {}
 
     bool init() {
         if (!Popup::init(300.f, 190.f))
@@ -110,6 +112,7 @@ protected:
 
         aicreator::PromptPlanner planner;
         auto plan = planner.makePlan(prompt + " Mode: " + m_mode);
+    if (m_editorLayer) m_editorLayer->createObject(1, {300.f, 90.f}, false);
 
         std::string message =
             "Theme: " + plan.theme +
@@ -127,8 +130,8 @@ protected:
     void textChanged(CCTextInputNode*) override {}
 
 public:
-    static AICreatorPopup* create() {
-        auto ret = new AICreatorPopup();
+    static AICreatorPopup* create(LevelEditorLayer* layer) {
+        auto ret = new AICreatorPopup(layer);
         if (ret->init()) {
             ret->autorelease();
             return ret;
@@ -166,7 +169,7 @@ class $modify(AICreatorEditorUI, EditorUI) {
     }
 
     void onAICreator(CCObject*) {
-        AICreatorPopup::create()->show();
+        AICreatorPopup::create(m_editorLayer)->show();
     }
 };
 
