@@ -1,11 +1,12 @@
 #include <Geode/Geode.hpp>
+#include <Geode/modify/EditorUI.hpp>
 
 using namespace geode::prelude;
 
-class AICreatorLevelEditorLayer : public CCNode {
-public:
-    bool init() {
-        if (!CCNode::init()) return false;
+class $modify(AICreatorEditorUI, EditorUI) {
+    bool init(LevelEditorLayer* editorLayer) {
+        if (!EditorUI::init(editorLayer))
+            return false;
 
         auto menu = CCMenu::create();
         menu->setPosition({28.f, 28.f});
@@ -18,8 +19,9 @@ public:
             auto button = CCMenuItemSpriteExtra::create(
                 sprite,
                 this,
-                menu_selector(AICreatorLevelEditorLayer::onAICreator)
+                menu_selector(AICreatorEditorUI::onAICreator)
             );
+
             button->setID("ai-creator-open-button");
             menu->addChild(button);
         }
@@ -31,7 +33,7 @@ public:
     void onAICreator(CCObject*) {
         FLAlertLayer::create(
             "AI Creator",
-            "AI Creator interface",
+            "AI Creator is connected to the level editor!",
             "OK"
         )->show();
     }
