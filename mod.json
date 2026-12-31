@@ -8,8 +8,5 @@
   "version": "0.2.0",
   "developer": "Tamik",
   "description": "AI-assisted Geometry Dash editor tools.",
-  "tags": [
-    "editor",
-    "utility"
-  ]
+  "tags": ["editor", "utility"]
 }
