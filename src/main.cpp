@@ -1,3 +1,5 @@
+#include "aicreator/PromptPlanner.hpp"
+#include "aicreator/LevelPlan.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <Geode/ui/Popup.hpp>
@@ -106,9 +108,18 @@ protected:
             return;
         }
 
+        aicreator::PromptPlanner planner;
+        auto plan = planner.makePlan(prompt + " Mode: " + m_mode);
+
+        std::string message =
+            "Theme: " + plan.theme +
+            "\\nDifficulty: " + plan.difficulty +
+            "\\nSections: " + std::to_string(plan.sections.size()) +
+            "\\nNotes: " + std::to_string(plan.notes.size());
+
         FLAlertLayer::create(
-            "AI Creator",
-            "Request received! Generation is not connected yet.",
+            "Generated plan",
+            message.c_str(),
             "OK"
         )->show();
     }
