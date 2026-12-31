@@ -1,7 +1,131 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
+#include <Geode/ui/Popup.hpp>
 
 using namespace geode::prelude;
+
+class AICreatorPopup : public Popup, public TextInputDelegate {
+protected:
+    CCTextInputNode* m_promptInput = nullptr;
+    CCLabelBMFont* m_modeLabel = nullptr;
+    std::string m_mode = "Cube";
+
+    bool init() {
+        if (!Popup::init(300.f, 190.f))
+            return false;
+
+        this->setTitle("AI Creator");
+
+        auto description = CCLabelBMFont::create(
+            "Describe the level you want:",
+            "bigFont.fnt"
+        );
+        description->setScale(0.42f);
+        description->setPosition({150.f, 135.f});
+        m_mainLayer->addChild(description);
+
+        m_promptInput = CCTextInputNode::create(
+            260, 30, "Enter your idea...", "bigFont.fnt"
+        );
+        m_promptInput->setPosition({150.f, 100.f});
+        m_promptInput->setDelegate(this);
+        m_mainLayer->addChild(m_promptInput);
+
+        auto modeTitle = CCLabelBMFont::create(
+            "Game mode:", "bigFont.fnt"
+        );
+        modeTitle->setScale(0.4f);
+        modeTitle->setPosition({90.f, 60.f});
+        m_mainLayer->addChild(modeTitle);
+
+        m_modeLabel = CCLabelBMFont::create(
+            "Cube", "goldFont.fnt"
+        );
+        m_modeLabel->setScale(0.5f);
+        m_modeLabel->setPosition({190.f, 60.f});
+        m_mainLayer->addChild(m_modeLabel);
+
+        auto menu = CCMenu::create();
+        menu->setPosition({0, 0});
+
+        auto modeButtonLabel = CCLabelBMFont::create(
+            "Change", "goldFont.fnt"
+        );
+        modeButtonLabel->setScale(0.45f);
+
+        auto modeButton = CCMenuItemLabel::create(
+            modeButtonLabel,
+            this,
+            menu_selector(AICreatorPopup::onChangeMode)
+        );
+        modeButton->setPosition({245.f, 60.f});
+        menu->addChild(modeButton);
+
+        auto generateLabel = CCLabelBMFont::create(
+            "Generate", "goldFont.fnt"
+        );
+        generateLabel->setScale(0.65f);
+
+        auto generateButton = CCMenuItemLabel::create(
+            generateLabel,
+            this,
+            menu_selector(AICreatorPopup::onGenerate)
+        );
+        generateButton->setPosition({150.f, 25.f});
+        menu->addChild(generateButton);
+
+        m_mainLayer->addChild(menu);
+
+        return true;
+    }
+
+    void onChangeMode(CCObject*) {
+        static std::vector<std::string> modes = {
+            "Cube", "Ship", "Ball", "UFO",
+            "Wave", "Robot", "Spider", "Swing"
+        };
+
+        auto it = std::find(modes.begin(), modes.end(), m_mode);
+        if (it == modes.end() || ++it == modes.end())
+            m_mode = modes.front();
+        else
+            m_mode = *it;
+
+        m_modeLabel->setString(m_mode.c_str());
+    }
+
+    void onGenerate(CCObject*) {
+        std::string prompt = m_promptInput->getString();
+
+        if (prompt.empty()) {
+            FLAlertLayer::create(
+                "AI Creator",
+                "Enter a level description first!",
+                "OK"
+            )->show();
+            return;
+        }
+
+        FLAlertLayer::create(
+            "AI Creator",
+            "Request received! Generation is not connected yet.",
+            "OK"
+        )->show();
+    }
+
+    void textChanged(CCTextInputNode*) override {}
+
+public:
+    static AICreatorPopup* create() {
+        auto ret = new AICreatorPopup();
+        if (ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+};
 
 class $modify(AICreatorEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
@@ -31,11 +155,7 @@ class $modify(AICreatorEditorUI, EditorUI) {
     }
 
     void onAICreator(CCObject*) {
-        FLAlertLayer::create(
-            "AI Creator",
-            "AI Creator is connected to the level editor!",
-            "OK"
-        )->show();
+        AICreatorPopup::create()->show();
     }
 };
 
