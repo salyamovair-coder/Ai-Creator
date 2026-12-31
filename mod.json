@@ -1,10 +1,15 @@
 {
   "geode": "6.2.0",
-  "gd": "2.2091",
+  "gd": {
+    "android": "2.2091"
+  },
   "id": "tamik.ai_creator",
   "name": "AI Creator",
   "version": "0.2.0",
   "developer": "Tamik",
   "description": "AI-assisted Geometry Dash editor tools.",
-  "tags": ["editor", "utility"]
+  "tags": [
+    "editor",
+    "utility"
+  ]
 }
