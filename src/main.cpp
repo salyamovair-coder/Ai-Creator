@@ -4,7 +4,7 @@
 
 using namespace geode::prelude;
 
-class AICreatorPopup : public Popup, public TextInputDelegate {
+class AICreatorPopup : public Popup {
 protected:
     CCTextInputNode* m_promptInput = nullptr;
     CCLabelBMFont* m_modeLabel = nullptr;
