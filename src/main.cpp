@@ -1,3 +1,4 @@
+#include "aicreator/AIClient.hpp"
 #include "aicreator/PromptPlanner.hpp"
 #include "aicreator/LevelPlan.hpp"
 #include <Geode/Geode.hpp>
@@ -102,29 +103,22 @@ protected:
         std::string prompt = m_promptInput->getString();
 
         if (prompt.empty()) {
-            FLAlertLayer::create(
-                "AI Creator",
-                "Enter a level description first!",
-                "OK"
-            )->show();
+            FLAlertLayer::create("AI Creator",
+                "Сначала опиши уровень!", "OK")->show();
             return;
         }
 
-        aicreator::PromptPlanner planner;
-        auto plan = planner.makePlan(prompt + " Mode: " + m_mode);
-    if (m_editorLayer) m_editorLayer->createObject(1, {300.f, 90.f}, false);
-
-        std::string message =
-            "Theme: " + plan.theme +
-            "\\nDifficulty: " + plan.difficulty +
-            "\\nSections: " + std::to_string(plan.sections.size()) +
-            "\\nNotes: " + std::to_string(plan.notes.size());
-
-        FLAlertLayer::create(
-            "Generated plan",
-            message.c_str(),
-            "OK"
-        )->show();
+        aicreator::AIClient::generate(
+            prompt + " Mode: " + m_mode,
+            [](aicreator::AIResponse response) {
+                std::string message = response.success
+                    ? response.text
+                    : response.error;
+                FLAlertLayer::create(
+                    "AI Creator", message.c_str(), "OK"
+                )->show();
+            }
+        );
     }
 
     void textChanged(CCTextInputNode*) override {}
