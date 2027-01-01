@@ -1,4 +1,4 @@
-# AI Creator — development source v0.2.0
+# AI Creator — development source v0.3.1
 
 This is a development source package, **not a finished or verified Geode release**.
 
