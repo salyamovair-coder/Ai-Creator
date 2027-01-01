@@ -135,35 +135,98 @@ public:
     }
 };
 
+
+class DraggableAICreatorIcon : public CCLayer {
+    CCSprite* m_icon = nullptr;
+    LevelEditorLayer* m_editorLayer = nullptr;
+    CCPoint m_offset;
+    CCPoint m_touchStart;
+    bool m_dragging = false;
+    bool m_moved = false;
+
+public:
+    static DraggableAICreatorIcon* create(LevelEditorLayer* layer) {
+        auto ret = new DraggableAICreatorIcon();
+        if (ret && ret->init(layer)) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+
+    bool init(LevelEditorLayer* layer) {
+        if (!CCLayer::init()) return false;
+        m_editorLayer = layer;
+
+        m_icon = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
+        if (!m_icon) return false;
+        this->addChild(m_icon);
+
+        float x = Mod::get()->getSavedValue<float>("icon-x", 28.f);
+        float y = Mod::get()->getSavedValue<float>("icon-y", 28.f);
+        m_icon->setPosition({x, y});
+
+        this->setTouchMode(kCCTouchesOneByOne);
+        this->setTouchPriority(-500);
+        this->setTouchEnabled(true);
+        return true;
+    }
+
+    bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
+        auto p = this->convertToNodeSpace(touch->getLocation());
+        if (!m_icon->boundingBox().containsPoint(p)) return false;
+
+        m_dragging = true;
+        m_moved = false;
+        m_touchStart = p;
+        m_offset = m_icon->getPosition() - p;
+        return true;
+    }
+
+    void ccTouchMoved(CCTouch* touch, CCEvent*) override {
+        if (!m_dragging) return;
+        auto p = this->convertToNodeSpace(touch->getLocation());
+        float dx = p.x - m_touchStart.x;
+        float dy = p.y - m_touchStart.y;
+        if (dx * dx + dy * dy > 64.f) m_moved = true;
+        m_icon->setPosition(p + m_offset);
+    }
+
+    void savePosition() {
+        auto p = m_icon->getPosition();
+        Mod::get()->setSavedValue("icon-x", p.x);
+        Mod::get()->setSavedValue("icon-y", p.y);
+    }
+
+    void ccTouchEnded(CCTouch* touch, CCEvent*) override {
+        if (!m_dragging) return;
+        auto p = this->convertToNodeSpace(touch->getLocation());
+        if (!m_moved && m_icon->boundingBox().containsPoint(p) && m_editorLayer)
+            AICreatorPopup::create(m_editorLayer)->show();
+        savePosition();
+        m_dragging = false;
+    }
+
+    void ccTouchCancelled(CCTouch*, CCEvent*) override {
+        savePosition();
+        m_dragging = false;
+    }
+};
+
 class $modify(AICreatorEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
         if (!EditorUI::init(editorLayer))
             return false;
 
-        auto menu = CCMenu::create();
-        menu->setPosition({28.f, 28.f});
-
-        auto sprite = CCSprite::createWithSpriteFrameName(
-            "GJ_infoIcon_001.png"
-        );
-
-        if (sprite) {
-            auto button = CCMenuItemSpriteExtra::create(
-                sprite,
-                this,
-                menu_selector(AICreatorEditorUI::onAICreator)
-            );
-
-            button->setID("ai-creator-open-button");
-            menu->addChild(button);
+        auto icon = DraggableAICreatorIcon::create(editorLayer);
+        if (!icon) {
+            log::error("AI Creator: не удалось создать значок");
+            return false;
         }
 
-        this->addChild(menu, 1000);
+        this->addChild(icon, 1000);
         return true;
-    }
-
-    void onAICreator(CCObject*) {
-        AICreatorPopup::create(m_editorLayer)->show();
     }
 };
 
