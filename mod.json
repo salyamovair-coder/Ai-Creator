@@ -5,8 +5,11 @@
   },
   "id": "tamik.ai_creator",
   "name": "AI Creator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "developer": "Salyam",
   "description": "AI-assisted Geometry Dash editor tools.",
-  "tags": ["editor", "utility"]
+  "tags": [
+    "editor",
+    "utility"
+  ]
 }
