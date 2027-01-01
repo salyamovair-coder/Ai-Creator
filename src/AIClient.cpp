@@ -1,5 +1,6 @@
 #include "aicreator/AIClient.hpp"
 #include <Geode/Geode.hpp>
+#include <Geode/utils/web.hpp>
 
 using namespace geode::prelude;
 
@@ -14,12 +15,15 @@ void AIClient::generate(
         return;
     }
 
-    log::info("AI request prepared: {}", prompt);
+    auto task = web::WebRequest()
+        .get("https://api.geode-sdk.org/");
+
+    log::info("AI Creator: WebRequest создан");
 
     callback({
         false,
         "",
-        "AI-провайдер пока не подключён"
+        "Тестовый запрос отправлен. Подключение AI-провайдера ещё не настроено."
     });
 }
 
